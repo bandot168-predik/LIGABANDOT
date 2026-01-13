@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Admin Dashboard | Prediksi Bola</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --dark: #0f172a;
+            --sidebar-bg: #1e293b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Inter', sans-serif; 
+            display: flex; 
+            background: #0f172a; 
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Modern */
+        .sidebar { 
+            width: 260px; 
+            background: var(--sidebar-bg); 
+            display: flex; 
+            flex-direction: column; 
+            padding: 30px 0; 
+            box-shadow: 4px 0 10px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .sidebar h2 { 
+            padding: 0 25px; 
+            font-size: 22px; 
+            margin-bottom: 40px; 
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: 1px;
+        }
+
+        .sidebar a { 
+            padding: 15px 25px; 
+            color: #94a3b8; 
+            text-decoration: none; 
+            font-size: 15px; 
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover { 
+            background: rgba(255,255,255,0.05); 
+            color: white; 
+        }
+
+        .sidebar a.active { 
+            background: linear-gradient(to right, rgba(0,210,255,0.1), transparent); 
+            color: var(--primary); 
+            border-left: 4px solid var(--primary); 
+        }
+
+        /* Main Content */
+        .main-content { 
+            flex: 1; 
+            padding: 40px; 
+            overflow-y: auto; 
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+
+        .header-area {
+            margin-bottom: 30px;
+        }
+
+        .header-area h1 { margin: 0; font-size: 28px; font-weight: 700; }
+        .header-area p { color: #94a3b8; margin-top: 5px; }
+
+        /* Input Container */
+        .card { 
+            background: rgba(30, 41, 59, 0.7); 
+            backdrop-filter: blur(10px);
+            padding: 30px; 
+            border-radius: 16px; 
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        textarea { 
+            width: 100%; height: 200px; 
+            background: rgba(15, 23, 42, 0.8); 
+            border: 1px solid #334155; 
+            border-radius: 12px; 
+            color: #22c55e; 
+            padding: 20px; 
+            font-family: 'Fira Code', monospace; 
+            font-size: 14px;
+            box-sizing: border-box; 
+            margin-bottom: 20px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        textarea:focus { border-color: var(--primary); }
+
+        /* Button Styling */
+        .btn-group { display: flex; gap: 15px; }
+        .btn { 
+            padding: 12px 24px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:active { transform: scale(0.95); }
+        .btn-gen { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .btn-copy { background: var(--success); color: white; }
+        .btn-reset { background: rgba(255,255,255,0.1); color: white; }
+        .btn-reset:hover { background: var(--danger); }
+
+        /* Input Standard */
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        /* Preview Label */
+        #preview-label { 
+            margin: 40px 0 15px 0; 
+            font-weight: 600; 
+            display: none; 
+            color: var(--primary); 
+            text-transform: uppercase;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        #preview-area { 
+            background: #000; 
+            padding: 25px; 
+            border-radius: 16px; 
+            display: none; 
+            border: 1px solid #334155;
+            margin-bottom: 50px;
+        }
+
+        /* Section Visibility */
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--dark); }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2><i class="fas fa-trophy"></i> LIGABANDOT</h2>
+        <a id="link-prediksi" class="active" onclick="switchTab('prediksi')"><i class="fas fa-futbol"></i> Prediksi Bola</a>
+        <a id="link-statistik" onclick="switchTab('statistik')"><i class="fas fa-chart-line"></i> Statistik Tim</a>
+        <a id="link-pengaturan" onclick="switchTab('pengaturan')"><i class="fas fa-cog"></i> Pengaturan</a>
+        <div style="margin-top: auto; padding: 25px; font-size: 12px; color: #64748b;">
+            Version 2.0 (Premium)
+        </div>
+    </div>
+
+    <div class="main-content">
+        
+        <div id="section-prediksi" class="content-section active">
+            <div class="header-area">
+                <h1>Generator Prediksi</h1>
+                <p>Ubah teks mentah jadwal menjadi tabel HTML elegan siap posting.</p>
+            </div>
+
+            <div class="card">
+                <textarea id="rawInput" placeholder="Tempel jadwal di sini...&#10;&#10;Contoh:&#10;ENGLISH PREMIER LEAGUE&#10;12/01 22:00 WIB Liverpool VS Arsenal 2 : 1"></textarea>
+                
+                <div class="btn-group">
+                    <button class="btn btn-gen" onclick="generateProcess()">
+                        <i class="fas fa-magic"></i> Generate Preview
+                    </button>
+                    <button class="btn btn-copy" onclick="copyFinalHTML()">
+                        <i class="fas fa-code"></i> Copy HTML
+                    </button>
+                    <button class="btn btn-reset" onclick="resetForm()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div id="preview-label">Live Preview Result:</div>
+            <div id="preview-area"></div>
+        </div>
+
+        <div id="section-statistik" class="content-section">
+            <div class="header-area">
+                <h1>Statistik Tim</h1>
+                <p>Lihat riwayat performa tim dan data head-to-head.</p>
+            </div>
+            <div class="card">
+                <label>Pilih Liga / Cari Tim</label>
+                <input type="text" class="input-field" placeholder="Contoh: Real Madrid">
+                <button class="btn btn-gen"><i class="fas fa-search"></i> Cek Statistik</button>
+                <p style="margin-top: 20px; color: #94a3b8;">Fitur integrasi data statistik real-time sedang diproses.</p>
+            </div>
+        </div>
+
+        <div id="section-pengaturan" class="content-section">
+            <div class="header-area">
+                <h1>Pengaturan</h1>
+                <p>Konfigurasi tampilan dashboard dan hasil generator.</p>
+            </div>
+            <div class="card">
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; margin-bottom:10px;">Ganti Nama Dashboard</label>
+                    <input type="text" class="input-field" value="LIGABANDOT">
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; margin-bottom:10px;">Teks Running Text (Marquee)</label>
+                    <input type="text" class="input-field" value="🌟 DAFTAR & PASANG TARUHAN ANDA DI LIGABANDOT - PREDIKSI TERAKURAT SETIAP HARI! 🌟">
+                </div>
+                <button class="btn btn-copy" onclick="alert('Pengaturan Tersimpan!')"><i class="fas fa-save"></i> Simpan Pengaturan</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('link-' + tab).classList.add('active');
+            document.getElementById('section-' + tab).classList.add('active');
+        }
+
+        const embeddedStyles = `<style>
+        .date { text-align: center; font-size: 16px; color: #FFD700; margin-bottom: 15px; font-weight: bold; background: linear-gradient(45deg, #1a1a1a, #d1c462); padding: 8px; border-radius: 5px; }
+        .prediction-table { width: 100%; border-collapse: collapse; margin: 15px 0; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, #1a1a1a, #2a0a0a); font-size: 14px; }
+        .prediction-table th { background: linear-gradient(45deg, #d1c462, #1a1a1a); color: #FFD700; text-align: center; padding: 12px 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #FFD700; }
+        .prediction-table td { text-align: center; padding: 10px 8px; color: #FFB81C; border-bottom: 1px solid #333; background: rgba(0, 0, 0, 0.7); }
+        .prediction-table tr:nth-child(even) td { background: rgba(30, 0, 0, 0.7); }
+        .prediction-table tr:hover td { background: rgba(139, 0, 0, 0.5); color: #FFD700; }
+        .marquee { overflow: hidden; white-space: nowrap; background: linear-gradient(90deg, #1a1a1a, #d1c462, #1a1a1a); color: #FFD700; padding: 12px 0; font-size: 16px; font-weight: bold; border-radius: 5px; margin-bottom: 15px; }
+        .marquee p { display: inline-block; animation: marquee 20s linear infinite; padding-left: 100%; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+        @media (max-width: 768px) { .prediction-table { font-size: 12px; } .prediction-table th, .prediction-table td { padding: 8px 5px; font-size: 11px; } }
+        @media (max-width: 480px) { .prediction-table { font-size: 10px; } .prediction-table th, .prediction-table td { padding: 6px 3px; font-size: 9px; } }
+    </style>`;
+
+        function getIndoDate() {
+            const days = ["MINGGU", "SENIN", "SELASA", "RABU", "KAMIS", "JUMAT", "SABTU"];
+            const months = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+            const d = new Date();
+            return `⚽ ${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()} ⚽`;
+        }
+
+        function generateProcess() {
+            const input = document.getElementById('rawInput').value.trim();
+            if (!input) return alert("Silakan masukkan data prediksi terlebih dahulu!");
+
+            const lines = input.split('\n');
+            let tableContent = `<div class="date">${getIndoDate()}</div>`;
+            tableContent += `<div class="marquee"><p>🌟 DAFTAR & PASANG TARUHAN ANDA DI LIGABANDOT - PREDIKSI TERAKURAT SETIAP HARI! 🌟</p></div>`;
+
+            let currentLeague = "";
+            let matchRows = "";
+
+            lines.forEach(line => {
+                let text = line.trim();
+                if (!text) return;
+
+                if (text.toUpperCase().includes("VS")) {
+                    let parts = text.split(/(\d{2}\/\d{2}\s\d{2}:\d{2}\sWIB)/);
+                    if (parts.length >= 3) {
+                        let jam = parts[1].trim();
+                        let sisa = parts[2].trim();
+                        
+                        // PERBAIKAN DI SINI: Deteksi skor di akhir teks secara dinamis
+                        let skorMatch = sisa.match(/(\d\s?[-:]\s?\d)$/);
+                        if (skorMatch) {
+                            let skor = skorMatch[0];
+                            let tim = sisa.replace(skor, "").trim();
+                            matchRows += `<tr><td>${jam}</td><td>${tim}</td><td>${skor}</td></tr>`;
+                        } else {
+                            matchRows += `<tr><td>${jam}</td><td>${sisa}</td><td>- : -</td></tr>`;
+                        }
+                    } else {
+                        matchRows += `<tr><td colspan="3">${text}</td></tr>`;
+                    }
+                } else {
+                    if (currentLeague !== "" && matchRows !== "") {
+                        tableContent += `<table class="prediction-table">
+                            <thead>
+                                <tr><th colspan="3">${currentLeague}</th></tr>
+                                <tr><th>TANGGAL & WAKTU</th><th>PERTANDINGAN</th><th>SKOR</th></tr>
+                            </thead>
+                            <tbody>${matchRows}</tbody>
+                        </table>`;
+                        matchRows = "";
+                    }
+                    currentLeague = text;
+                }
+            });
+
+            if (currentLeague !== "" && matchRows !== "") {
+                tableContent += `<table class="prediction-table">
+                    <thead>
+                        <tr><th colspan="3">${currentLeague}</th></tr>
+                        <tr><th>TANGGAL & WAKTU</th><th>PERTANDINGAN</th><th>SKOR</th></tr>
+                    </thead>
+                    <tbody>${matchRows}</tbody>
+                </table>`;
+            }
+
+            document.getElementById('preview-area').innerHTML = tableContent;
+            document.getElementById('preview-label').style.display = 'block';
+            document.getElementById('preview-area').style.display = 'block';
+        }
+
+        function copyFinalHTML() {
+            const content = document.getElementById('preview-area').innerHTML;
+            if (!content) return alert("Generate data terlebih dahulu!");
+            const el = document.createElement('textarea');
+            el.value = embeddedStyles + "\n" + content;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            alert("HTML Berhasil Disalin!");
+        }
+
+        function resetForm() {
+            document.getElementById('rawInput').value = "";
+            document.getElementById('preview-area').style.display = "none";
+            document.getElementById('preview-label').style.display = "none";
+        }
+    </script>
+</body>
+</html>
